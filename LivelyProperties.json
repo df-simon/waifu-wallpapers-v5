@@ -1,0 +1,23 @@
+{
+  "appVersion": "2.0",
+  "title": "anime wallpaper v6",
+  "author": "You",
+  "description": "Anime wallpaper with external shortcut support.",
+  "properties": {
+    "refresh": {
+      "text": "Refresh Now",
+      "type": "button",
+      "value": false
+    },
+    "getImage": {
+      "text": "Copy Image URL",
+      "type": "button",
+      "value": false
+    },
+    "lastImageUrl": {
+      "text": "Latest Image URL",
+      "type": "text",
+      "value": ""
+    }
+  }
+}

@@ -1,0 +1,69 @@
+<script>
+  const API = 'https://nekos.best/api/v2/neko?amount=1';
+  const EVERY_MS = 12 * 60 * 60 * 1000;
+  const img = document.getElementById('bg');
+  const btnRefresh = document.getElementById('btnRefresh');
+  const btnOpen = document.getElementById('btnOpen');
+  const fadeText = document.getElementById('fadeText');
+
+  let currentImageUrl = null;
+  let timer;
+
+  async function fetchImage() {
+    showFade();
+    try {
+      const r = await fetch(API, {cache:'no-store'});
+      const j = await r.json();
+      const url = j.results?.[0]?.url || j.results?.[0]?.image || j.url || j.image;
+      if (!url) throw new Error('No image URL from API');
+      currentImageUrl = url;
+      img.src = currentImageUrl + (currentImageUrl.includes('?') ? '&' : '?') + 'nocache=' + Date.now();
+      btnOpen.href = currentImageUrl;
+
+      // 🔑 save latest URL into a Lively property
+      if (window.livelyPropertyListener) {
+        window.livelyPropertyListener("lastImageUrl", currentImageUrl);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function refreshNow(){
+    clearInterval(timer);
+    fetchImage();
+    timer = setInterval(fetchImage, EVERY_MS);
+  }
+
+  function showFade(){
+    fadeText.classList.add('show');
+    setTimeout(()=> fadeText.classList.remove('show'), 1500);
+  }
+
+  // UI + hotkeys
+  btnRefresh.onclick = refreshNow;
+  btnOpen.onclick = (e)=>{ e.preventDefault(); 
+    if (currentImageUrl) {
+      // fallback for preview mode
+      window.open(currentImageUrl, '_blank');
+    }
+  };
+  window.addEventListener('keydown', (e)=>{
+    if (e.repeat) return;
+    if (e.key.toLowerCase()==='r') refreshNow();
+    if (e.key.toLowerCase()==='f' && currentImageUrl) window.open(currentImageUrl, '_blank');
+  });
+
+  // Lively property hooks
+  function livelyPropertyListener(name, val){
+    if (name === 'refresh' && val === true) refreshNow();
+    if (name === 'getImage' && val === true && currentImageUrl) {
+      // Write URL to clipboard-like system (external shortcut will handle)
+      console.log("Get image requested, URL is:", currentImageUrl);
+      navigator.clipboard.writeText(currentImageUrl); // put it in clipboard
+    }
+  }
+
+  // Start
+  refreshNow();
+</script>
